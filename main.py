@@ -1,4 +1,5 @@
 #Бот помічник з додаванням ДР
+import pickle
 from datetime import datetime, date, timedelta
 from collections import UserDict
 
@@ -182,37 +183,50 @@ def show_phone(args: list, book: AddressBook):
 def show_all(book: AddressBook):
     return str(book)
 
+def save_data(book: AddressBook, filename="addressbook.pkl"):
+    with open(filename, "wb") as f:
+        pickle.dump(book, f)
+
+def load_data(filename="addressbook.pkl"):
+    try:
+        with open(filename, "rb") as f:
+            return pickle.load(f)
+    except FileNotFoundError:
+        return AddressBook()  # Повернення нової адресної книги, якщо файл не знайдено
+
+
+
 # Записує адресну книгу у текстовий файл.
-def save_books(book: AddressBook):
-    with open(con_file, 'w', encoding='utf-8') as file:
-        for name, record in book.items():
-            phone = record.phones[0].value if record.phones else "None"
-            birthday = record.birthday.value if record.birthday else "None"
-            file.write(f"{name}:{phone}:{birthday}\n")
+# def save_books(book: AddressBook):
+#     with open(con_file, 'w', encoding='utf-8') as file:
+#         for name, record in book.items():
+#             phone = record.phones[0].value if record.phones else "None"
+#             birthday = record.birthday.value if record.birthday else "None"
+#             file.write(f"{name}:{phone}:{birthday}\n")
 
 # Зчитує контактні данні з текстового файлу.
-def read_contact_file(con_file):
-    book = AddressBook()
-    try:
-        with open(con_file, 'r', encoding='utf-8') as file:
-            for line in file:
-                if not line or ":" not in line:
-                    continue
-                part = line.split(":", 2)
-                while len(part) < 3:
-                    part.append("")
+# def read_contact_file(con_file):
+#     book = AddressBook()
+#     try:
+#         with open(con_file, 'r', encoding='utf-8') as file:
+#             for line in file:
+#                 if not line or ":" not in line:
+#                     continue
+#                 part = line.split(":", 2)
+#                 while len(part) < 3:
+#                     part.append("")
 
-                name, phone, birthday = part
+#                 name, phone, birthday = part
 
-                record = Record(name.strip())
-                if phone and phone != "None":
-                    record.add_phone(phone.strip())
-                if birthday and birthday != "None":
-                    record.add_birthday(birthday.strip())
-                book.add_record(record)
-    except FileNotFoundError:
-        return AddressBook()
-    return book
+#                 record = Record(name.strip())
+#                 if phone and phone != "None":
+#                     record.add_phone(phone.strip())
+#                 if birthday and birthday != "None":
+#                     record.add_birthday(birthday.strip())
+#                 book.add_record(record)
+#     except FileNotFoundError:
+#         return AddressBook()
+#     return book
 
 def show_birthday(args, book):
     name = args[0]
