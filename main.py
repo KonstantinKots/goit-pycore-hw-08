@@ -63,6 +63,9 @@ class Record:
         self.phones = []
         self.birthday = None
 
+    def __setstate__(self, state):
+            self.__dict__.update(state)
+
     def add_phone(self, phone_num):
         self.phones.append(Phone(phone_num))
     
@@ -102,6 +105,9 @@ def adjust_for_weekend(birthday):
 class AddressBook(UserDict):
     def __init__(self, data = None):
         super().__init__(data)
+
+    def __setstate__(self, state):
+        self.__dict__.update(state)
     
     def add_record(self, record):
         self.data[record.name.value] = record
@@ -132,6 +138,7 @@ class AddressBook(UserDict):
     def __str__(self) -> str:
         return f"\n" .join(str(record) for record in self.data.values())
 
+    
 # функція парсингу командної сторки
 @input_error
 def parse_input(user_input: str):
@@ -183,50 +190,18 @@ def show_phone(args: list, book: AddressBook):
 def show_all(book: AddressBook):
     return str(book)
 
+# серіалізація адресної книги
 def save_data(book: AddressBook, filename="addressbook.pkl"):
     with open(filename, "wb") as f:
         pickle.dump(book, f)
 
+# десеріалізація адресної книги
 def load_data(filename="addressbook.pkl"):
     try:
         with open(filename, "rb") as f:
             return pickle.load(f)
     except FileNotFoundError:
         return AddressBook()  # Повернення нової адресної книги, якщо файл не знайдено
-
-
-
-# Записує адресну книгу у текстовий файл.
-# def save_books(book: AddressBook):
-#     with open(con_file, 'w', encoding='utf-8') as file:
-#         for name, record in book.items():
-#             phone = record.phones[0].value if record.phones else "None"
-#             birthday = record.birthday.value if record.birthday else "None"
-#             file.write(f"{name}:{phone}:{birthday}\n")
-
-# Зчитує контактні данні з текстового файлу.
-# def read_contact_file(con_file):
-#     book = AddressBook()
-#     try:
-#         with open(con_file, 'r', encoding='utf-8') as file:
-#             for line in file:
-#                 if not line or ":" not in line:
-#                     continue
-#                 part = line.split(":", 2)
-#                 while len(part) < 3:
-#                     part.append("")
-
-#                 name, phone, birthday = part
-
-#                 record = Record(name.strip())
-#                 if phone and phone != "None":
-#                     record.add_phone(phone.strip())
-#                 if birthday and birthday != "None":
-#                     record.add_birthday(birthday.strip())
-#                 book.add_record(record)
-#     except FileNotFoundError:
-#         return AddressBook()
-#     return book
 
 def show_birthday(args, book):
     name = args[0]
